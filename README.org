@@ -1,0 +1,60 @@
+#+TITLE: Gemini Takeout to Org-mode Parser
+#+AUTHOR: Sean Uchida
+#+DESCRIPTION: Utilitário para converter exportações do Google Takeout (My Activity) em arquivos .org estruturados.
+#+FILETAGS: :tool:emacs:orgmode:backup:
+
+* Sobre o Projeto
+Este script automatiza a extração de conversas do *Google Gemini* a partir de um arquivo ~.zip~ do Google Takeout. Ele foi desenhado para integrar o histórico de chat diretamente ao seu fluxo de trabalho no *Org-mode* ou *Org-roam*, tratando blocos de código e metadados de forma inteligente.
+
+** Destaques
+- **Leitura Direta:** Processa o arquivo ~.zip~ sem necessidade de descompactação manual.
+- **Inteligência de Código:** Converte blocos de código HTML para syntax sugar do Org (~#+BEGIN_SRC~).
+- **Detecção de Linguagem:** Tenta identificar automaticamente se o código é /Python, Rust, TypeScript/ ou /Javascript/.
+- **Minimalismo Inline:** Evita poluição visual convertendo nomes de arquivos e termos curtos em texto inline (~code~ -> =~=).
+
+* Requisitos
+Para rodar o script Python puro:
+- Python 3.x
+- =beautifulsoup4= (~pip install beautifulsoup4~)
+
+Para usar o binário (recomendado no Arch):
+- Nenhuma dependência externa necessária.
+
+* Instalação e Uso
+
+** 1. Obtendo os dados (Google Takeout)
+1. Vá para [[https://takeout.google.com/][Google Takeout]].
+2. Clique em "Desmarcar tudo" e selecione apenas *Minha Atividade (My Activity)*.
+3. Clique em "Todos os dados de atividade incluídos", desmarque tudo e selecione apenas *Gemini*.
+4. Gere o export e baixe o arquivo ~.zip~.
+
+** 2. Executando o Parser
+Coloque o script (ou o binário) na mesma pasta do arquivo ~.zip~ baixado:
+
+#+BEGIN_SRC bash
+# Se estiver usando o script python
+python3 gemini_parser.py
+
+# Se estiver usando o binário compilado
+./gemini-parser
+#+END_SRC
+
+O script gerará automaticamente um arquivo chamado =gemini_full_backup.org=.
+
+* Estrutura do Repositório
+- =gemini_parser.py= :: Script principal em Python.
+- =.github/workflows/build.yml= :: CI para compilação automática do binário Linux via GitHub Actions.
+- =README.org= :: Esta documentação.
+
+* Customização para Emacs (init.el)
+Para indexar o backup no seu sistema de notas ou agenda:
+
+#+BEGIN_SRC elisp
+(setq org-agenda-files (append org-agenda-files '("~/caminho/para/gemini_full_backup.org")))
+#+END_SRC
+
+* Notas de Desenvolvimento
+O parser utiliza uma lógica de detecção baseada em contagem de palavras e quebras de linha para decidir entre blocos de código e texto inline. Isso evita que strings simples como ~.json~ ou ~main.py~ criem blocos de código desnecessários.
+
+* Licença
+MIT
