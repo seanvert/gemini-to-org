@@ -1,0 +1,8 @@
+*.zip
+*.html
+*.org
+!README.org
+dist/
+build/
+__pycache__/
+*.spec
